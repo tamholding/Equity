@@ -1,0 +1,698 @@
+// Financial Client Portal — database schema.
+// Money is always NUMERIC(20,4). Balances and P&L are never stored as editable
+// numbers: they are derived from posted FinancialTransaction rows.
+// AccountBalanceHistory is a rebuildable cache of daily figures, never edited by hand.
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------- identity
+
+enum UserKind {
+  STAFF
+  CLIENT
+}
+
+enum UserStatus {
+  PENDING
+  ACTIVE
+  SUSPENDED
+}
+
+model User {
+  id                String     @id @default(cuid())
+  email             String     @unique
+  passwordHash      String
+  kind              UserKind
+  status            UserStatus @default(ACTIVE)
+  roleId            String
+  role              Role       @relation(fields: [roleId], references: [id])
+  fullName          String
+  locale            String     @default("ar")
+  emailVerifiedAt   DateTime?
+  totpSecretEnc     String?
+  totpEnabledAt     DateTime?
+  recoveryCodes     String[]   @default([])
+  isDemo            Boolean    @default(false)
+  marketingOptIn    Boolean    @default(true)
+  failedLogins      Int        @default(0)
+  lockedUntil       DateTime?
+  passwordChangedAt DateTime?
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+
+  profile        ClientProfile?
+  accounts       ClientAccount[]
+  sessions       LoginSession[]
+  tokens         AuthToken[]
+  notifications  Notification[]
+  securityEvents SecurityEvent[]
+  otpChallenges  OtpChallenge[]
+
+  @@index([kind, status])
+}
+
+model Role {
+  id          String           @id @default(cuid())
+  key         String           @unique
+  nameEn      String
+  nameAr      String
+  isSystem    Boolean          @default(false)
+  isStaff     Boolean          @default(true)
+  permissions RolePermission[]
+  users       User[]
+}
+
+model Permission {
+  id    String           @id @default(cuid())
+  key   String           @unique
+  group String
+  roles RolePermission[]
+}
+
+model RolePermission {
+  roleId       String
+  permissionId String
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+}
+
+enum KycStatus {
+  NOT_STARTED
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+model ClientProfile {
+  id          String    @id @default(cuid())
+  userId      String    @unique
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  phone       String?
+  country     String?
+  city        String?
+  address     String?
+  nationality String?
+  dateOfBirth DateTime?
+  avatarId    String?
+  kycStatus   KycStatus @default(NOT_STARTED)
+  adminNotes  String?
+  updatedAt   DateTime  @updatedAt
+}
+
+enum AccountStatus {
+  PENDING
+  ACTIVE
+  RESTRICTED
+  SUSPENDED
+  CLOSED
+}
+
+model ClientAccount {
+  id            String        @id @default(cuid())
+  accountNumber String        @unique
+  userId        String
+  user          User          @relation(fields: [userId], references: [id])
+  currency      String        @db.VarChar(3)
+  status        AccountStatus @default(PENDING)
+  isDemo        Boolean       @default(false)
+  label         String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  // Per-account financial permissions & security controls (managed from the admin client page).
+  // These are explicit, auditable toggles — never a hidden block. Disabling withdrawals shows
+  // the client a clear restricted state; it never silently swallows OTP e-mails.
+  depositEnabled         Boolean   @default(true)
+  withdrawalEnabled      Boolean   @default(true)
+  securityReviewRequired Boolean   @default(false)
+  securityReviewDoneAt   DateTime?
+  restrictionReason      String?
+  restrictedAt           DateTime?
+  restrictionUntil       DateTime?
+  restrictionReviewAt    DateTime?
+  restrictedById         String?
+
+  transactions       FinancialTransaction[]
+  depositRequests    DepositRequest[]
+  withdrawalRequests WithdrawalRequest[]
+  balanceHistory     AccountBalanceHistory[]
+  otpChallenges      OtpChallenge[]
+
+  @@index([userId])
+}
+
+// ---------------------------------------------------------------- ledger
+
+enum TxType {
+  OPENING_BALANCE
+  DEPOSIT
+  WITHDRAWAL
+  TRADING_PROFIT
+  TRADING_LOSS
+  BALANCE_CREDIT
+  BALANCE_DEBIT
+  BONUS
+  COMMISSION
+  FEE
+  REFUND
+  ADJUSTMENT
+  REVERSAL
+}
+
+enum TxDirection {
+  CREDIT
+  DEBIT
+}
+
+enum TxStatus {
+  PENDING_APPROVAL
+  POSTED
+  REJECTED
+}
+
+enum TxSource {
+  ADMIN_MANUAL
+  DEPOSIT_REQUEST
+  WITHDRAWAL_REQUEST
+  CORRECTION
+  DEMO_SEED
+}
+
+model FinancialTransaction {
+  id                String                 @id @default(cuid())
+  seq               BigInt                 @unique @default(autoincrement())
+  reference         String                 @unique
+  accountId         String
+  account           ClientAccount          @relation(fields: [accountId], references: [id])
+  type              TxType
+  /// The category the amount counts toward. Equal to `type`, except for a
+  /// reversal or linked adjustment, which counts toward the original's category.
+  effectiveType     TxType
+  direction         TxDirection
+  amount            Decimal                @db.Decimal(20, 4)
+  currency          String                 @db.VarChar(3)
+  status            TxStatus
+  occurredAt        DateTime
+  postedAt          DateTime?
+  description       String
+  source            TxSource
+  externalReference String?
+  idempotencyKey    String?                @unique
+  relatedId         String?
+  related           FinancialTransaction?  @relation("TxRelated", fields: [relatedId], references: [id])
+  corrections       FinancialTransaction[] @relation("TxRelated")
+  isDemo            Boolean                @default(false)
+  adminNotes        String?
+  createdById       String?
+  approvedById      String?
+  rejectedById      String?
+  rejectionReason   String?
+  createdAt         DateTime               @default(now())
+
+  documents  FinancialDocument[]
+  adjustment FinancialAdjustment?  @relation("AdjustmentCorrection")
+  adjustedBy FinancialAdjustment[] @relation("AdjustmentOriginal")
+
+  @@unique([accountId, type, externalReference])
+  @@index([accountId, status, occurredAt])
+  @@index([status, createdAt])
+}
+
+enum AdjustmentKind {
+  REVERSAL
+  CORRECTION
+}
+
+model FinancialAdjustment {
+  id             String               @id @default(cuid())
+  kind           AdjustmentKind
+  originalTxId   String
+  originalTx     FinancialTransaction @relation("AdjustmentOriginal", fields: [originalTxId], references: [id])
+  correctionTxId String               @unique
+  correctionTx   FinancialTransaction @relation("AdjustmentCorrection", fields: [correctionTxId], references: [id])
+  reason         String
+  createdById    String
+  createdAt      DateTime             @default(now())
+
+  @@index([originalTxId])
+}
+
+model FinancialDocument {
+  id                  String                @id @default(cuid())
+  storageKey          String                @unique
+  originalName        String
+  mimeType            String
+  size                Int
+  sha256              String
+  transactionId       String?
+  transaction         FinancialTransaction? @relation(fields: [transactionId], references: [id])
+  depositRequestId    String?
+  depositRequest      DepositRequest?       @relation(fields: [depositRequestId], references: [id])
+  withdrawalRequestId String?
+  withdrawalRequest   WithdrawalRequest?    @relation(fields: [withdrawalRequestId], references: [id])
+  uploadedById        String
+  createdAt           DateTime              @default(now())
+}
+
+/// Daily cache derived from posted transactions (in the business time zone).
+/// Rebuilt after each posting; never edited directly.
+model AccountBalanceHistory {
+  id             String        @id @default(cuid())
+  accountId      String
+  account        ClientAccount @relation(fields: [accountId], references: [id])
+  day            DateTime      @db.Date
+  openingBalance Decimal       @db.Decimal(20, 4)
+  closingBalance Decimal       @db.Decimal(20, 4)
+  deposits       Decimal       @db.Decimal(20, 4)
+  withdrawals    Decimal       @db.Decimal(20, 4)
+  profit         Decimal       @db.Decimal(20, 4)
+  loss           Decimal       @db.Decimal(20, 4)
+  credits        Decimal       @db.Decimal(20, 4)
+  debits         Decimal       @db.Decimal(20, 4)
+  txCount        Int
+
+  @@unique([accountId, day])
+}
+
+// ---------------------------------------------------------------- requests
+
+enum RequestStatus {
+  AWAITING_VERIFICATION
+  PENDING
+  UNDER_REVIEW
+  ADDITIONAL_INFO
+  SECURITY_REVIEW
+  APPROVED
+  COMPLETED
+  REJECTED
+  CANCELLED
+}
+
+model DepositRequest {
+  id              String              @id @default(cuid())
+  reference       String              @unique
+  accountId       String
+  account         ClientAccount       @relation(fields: [accountId], references: [id])
+  userId          String
+  amount          Decimal             @db.Decimal(20, 4)
+  currency        String              @db.VarChar(3)
+  paymentMethodId String?
+  clientNote      String?
+  status          RequestStatus       @default(PENDING)
+  infoRequest     String?
+  rejectionReason String?
+  completedTxId   String?             @unique
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+  documents       FinancialDocument[]
+  events          RequestEvent[]
+  otpChallenges   OtpChallenge[]
+
+  @@index([status, createdAt])
+  @@index([userId])
+}
+
+model WithdrawalRequest {
+  id                 String              @id @default(cuid())
+  reference          String              @unique
+  accountId          String
+  account            ClientAccount       @relation(fields: [accountId], references: [id])
+  userId             String
+  amount             Decimal             @db.Decimal(20, 4)
+  currency           String              @db.VarChar(3)
+  paymentMethodId    String?
+  destinationDetails String
+  clientNote         String?
+  status             RequestStatus       @default(PENDING)
+  infoRequest        String?
+  rejectionReason    String?
+  completedTxId      String?             @unique
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  documents          FinancialDocument[]
+  events             RequestEvent[]
+  otpChallenges      OtpChallenge[]
+
+  @@index([status, createdAt])
+  @@index([userId])
+}
+
+model RequestEvent {
+  id                  String             @id @default(cuid())
+  depositRequestId    String?
+  depositRequest      DepositRequest?    @relation(fields: [depositRequestId], references: [id])
+  withdrawalRequestId String?
+  withdrawalRequest   WithdrawalRequest? @relation(fields: [withdrawalRequestId], references: [id])
+  actorId             String
+  actorRole           String
+  fromStatus          RequestStatus?
+  toStatus            RequestStatus
+  note                String?
+  createdAt           DateTime           @default(now())
+}
+
+// ---------------------------------------------------------------- notifications & security
+
+enum NotificationType {
+  TRANSACTION
+  ACCOUNT
+  DEPOSIT
+  WITHDRAWAL
+  ADMIN_MESSAGE
+  SECURITY
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      NotificationType
+  titleAr   String
+  titleEn   String
+  bodyAr    String
+  bodyEn    String
+  readAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  @@index([userId, createdAt])
+}
+
+model LoginSession {
+  id              String    @id @default(cuid())
+  userId          String
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash       String    @unique
+  ip              String?
+  userAgent       String?
+  rememberMe      Boolean   @default(false)
+  twoFactorPassed Boolean   @default(false)
+  stepUpAt        DateTime?
+  createdAt       DateTime  @default(now())
+  lastSeenAt      DateTime  @default(now())
+  expiresAt       DateTime
+  revokedAt       DateTime?
+
+  @@index([userId])
+}
+
+enum AuthTokenKind {
+  EMAIL_VERIFY
+  PASSWORD_RESET
+}
+
+model AuthToken {
+  id        String        @id @default(cuid())
+  userId    String
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind      AuthTokenKind
+  tokenHash String        @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime      @default(now())
+}
+
+enum OtpPurpose {
+  DEPOSIT
+  WITHDRAWAL
+}
+
+/// One-time e-mail verification code for a deposit/withdrawal request.
+/// Only the SHA-256 hash of the code is stored — the plaintext is e-mailed to the
+/// client and never persisted or exposed to staff. A code is single-use, time-limited,
+/// attempt-limited, and bound to the exact client, request, amount and operation type.
+/// Issuing a new code cancels the previous one for the same request.
+model OtpChallenge {
+  id                  String             @id @default(cuid())
+  userId              String
+  user                User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  purpose             OtpPurpose
+  accountId           String
+  account             ClientAccount      @relation(fields: [accountId], references: [id])
+  amount              Decimal            @db.Decimal(20, 4)
+  currency            String             @db.VarChar(3)
+  codeHash            String
+  expiresAt           DateTime
+  attempts            Int                @default(0)
+  maxAttempts         Int
+  sendCount           Int                @default(1)
+  lastSentAt          DateTime           @default(now())
+  consumedAt          DateTime?
+  canceledAt          DateTime?
+  depositRequestId    String?
+  depositRequest      DepositRequest?    @relation(fields: [depositRequestId], references: [id])
+  withdrawalRequestId String?
+  withdrawalRequest   WithdrawalRequest? @relation(fields: [withdrawalRequestId], references: [id])
+  createdAt           DateTime           @default(now())
+
+  @@index([userId, createdAt])
+  @@index([depositRequestId])
+  @@index([withdrawalRequestId])
+}
+
+model SecurityEvent {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  email     String?
+  type      String
+  ip        String?
+  userAgent String?
+  meta      Json?
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@index([type, createdAt])
+}
+
+/// Append-only. UPDATE and DELETE are blocked by a database trigger.
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actorEmail String?
+  action     String
+  entityType String
+  entityId   String?
+  before     Json?
+  after      Json?
+  reason     String?
+  ip         String?
+  userAgent  String?
+  relatedIds String[] @default([])
+  createdAt  DateTime @default(now())
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
+}
+
+// ---------------------------------------------------------------- website CMS
+
+model WebsiteSetting {
+  key       String   @id
+  value     Json
+  draft     Json?
+  updatedAt DateTime @updatedAt
+}
+
+model WebsiteSection {
+  id          String    @id @default(cuid())
+  key         String    @unique
+  type        String
+  sortOrder   Int
+  enabled     Boolean   @default(true)
+  content     Json
+  draft       Json?
+  publishedAt DateTime?
+  updatedAt   DateTime  @updatedAt
+}
+
+model MediaAsset {
+  id           String   @id @default(cuid())
+  storageKey   String   @unique
+  originalName String
+  mimeType     String
+  size         Int
+  uploadedById String
+  createdAt    DateTime @default(now())
+}
+
+enum Availability {
+  AVAILABLE
+  COMING_SOON
+  UNAVAILABLE
+}
+
+model Product {
+  id           String       @id @default(cuid())
+  slug         String       @unique
+  icon         String
+  imageUrl     String?
+  nameAr       String
+  nameEn       String
+  shortAr      String
+  shortEn      String
+  detailAr     String
+  detailEn     String
+  availability Availability @default(COMING_SOON)
+  sortOrder    Int          @default(0)
+  isActive     Boolean      @default(true)
+}
+
+model Platform {
+  id           String       @id @default(cuid())
+  slug         String       @unique
+  nameAr       String
+  nameEn       String
+  descAr       String
+  descEn       String
+  featuresAr   String[]     @default([])
+  featuresEn   String[]     @default([])
+  imageUrl     String?
+  url          String?
+  availability Availability @default(COMING_SOON)
+  isIntegrated Boolean      @default(false)
+  sortOrder    Int          @default(0)
+  isActive     Boolean      @default(true)
+}
+
+enum PaymentKind {
+  CARD
+  WALLET
+  BANK
+  CRYPTO
+  OTHER
+}
+
+model PaymentMethod {
+  id                String      @id @default(cuid())
+  key               String      @unique
+  nameAr            String
+  nameEn            String
+  kind              PaymentKind
+  descAr            String      @default("")
+  descEn            String      @default("")
+  logoUrl           String?
+  processingTimeAr  String      @default("")
+  processingTimeEn  String      @default("")
+  isIntegrated      Boolean     @default(false)
+  depositEnabled    Boolean     @default(false)
+  withdrawalEnabled Boolean     @default(false)
+  // Amount limits and fees applied when a client submits a request with this method.
+  minAmount         Decimal?    @db.Decimal(20, 4)
+  maxAmount         Decimal?    @db.Decimal(20, 4)
+  feeFixed          Decimal?    @db.Decimal(20, 4)
+  feePercent        Decimal?    @db.Decimal(6, 4)
+  sortOrder         Int         @default(0)
+  isActive          Boolean     @default(true)
+}
+
+model Promotion {
+  id           String    @id @default(cuid())
+  titleAr      String
+  titleEn      String
+  descAr       String
+  descEn       String
+  termsAr      String
+  termsEn      String
+  imageUrl     String?
+  bonusPercent Decimal?  @db.Decimal(6, 2)
+  ctaUrl       String?
+  startsAt     DateTime?
+  endsAt       DateTime?
+  isActive     Boolean   @default(false)
+  /// Compliance confirmation: the offer is real and authorised. Not shown otherwise.
+  isAuthorized Boolean   @default(false)
+  sortOrder    Int       @default(0)
+}
+
+enum ArticleKind {
+  NEWS
+  EDUCATION
+}
+
+model Article {
+  id          String      @id @default(cuid())
+  slug        String      @unique
+  kind        ArticleKind
+  category    String
+  titleAr     String
+  titleEn     String
+  excerptAr   String
+  excerptEn   String
+  bodyAr      String
+  bodyEn      String
+  imageUrl    String?
+  videoUrl    String?
+  sourceUrl   String?
+  publishedAt DateTime    @default(now())
+  isPublished Boolean     @default(false)
+  sortOrder   Int         @default(0)
+}
+
+model LegalDocument {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  titleAr     String
+  titleEn     String
+  bodyAr      String
+  bodyEn      String
+  version     String   @default("draft")
+  isPublished Boolean  @default(false)
+  updatedAt   DateTime @updatedAt
+}
+
+model Faq {
+  id         String  @id @default(cuid())
+  questionAr String
+  questionEn String
+  answerAr   String
+  answerEn   String
+  category   String  @default("general")
+  sortOrder  Int     @default(0)
+  isActive   Boolean @default(true)
+}
+
+model SocialLink {
+  id        String  @id @default(cuid())
+  platform  String
+  url       String
+  sortOrder Int     @default(0)
+  isActive  Boolean @default(true)
+}
+
+enum ContactKind {
+  SUPPORT
+  PARTNER
+}
+
+enum ContactStatus {
+  NEW
+  IN_PROGRESS
+  CLOSED
+}
+
+model ContactSubmission {
+  id          String        @id @default(cuid())
+  kind        ContactKind
+  name        String
+  email       String
+  phone       String?
+  company     String?
+  subject     String
+  message     String
+  status      ContactStatus @default(NEW)
+  ip          String?
+  handledById String?
+  createdAt   DateTime      @default(now())
+
+  @@index([status, createdAt])
+}

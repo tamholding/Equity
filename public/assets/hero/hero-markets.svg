@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1100" width="1200" height="1100" role="img">
+<defs>
+  <linearGradient id="h-copper" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#f6c79c"/><stop offset=".35" stop-color="#c47b45"/>
+    <stop offset=".7" stop-color="#e9a774"/><stop offset="1" stop-color="#8f4f24"/>
+  </linearGradient>
+  <linearGradient id="h-gold" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#fbe3a6"/><stop offset=".5" stop-color="#d9a84e"/><stop offset="1" stop-color="#9c6b1f"/>
+  </linearGradient>
+  <linearGradient id="h-goldtop" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#fff1c9"/><stop offset="1" stop-color="#e4b866"/>
+  </linearGradient>
+  <linearGradient id="h-silver" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#b9c2c8"/><stop offset="1" stop-color="#7d878e"/>
+  </linearGradient>
+  <linearGradient id="h-glass" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#c8f3ec" stop-opacity=".92"/><stop offset="1" stop-color="#7fd8cc" stop-opacity=".7"/>
+  </linearGradient>
+  <linearGradient id="h-screen" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#eef3f3"/>
+  </linearGradient>
+  <linearGradient id="h-dark" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#3a3f44"/><stop offset="1" stop-color="#16191c"/>
+  </linearGradient>
+  <radialGradient id="h-globe" cx=".35" cy=".3" r=".8">
+    <stop offset="0" stop-color="#8fe9dc"/><stop offset=".55" stop-color="#3fb5a6"/><stop offset="1" stop-color="#17675f"/>
+  </radialGradient>
+  <radialGradient id="h-halo" cx=".5" cy=".5" r=".5">
+    <stop offset="0" stop-color="#59ded2" stop-opacity=".35"/><stop offset="1" stop-color="#59ded2" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="h-teal" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#7fe7dc"/><stop offset="1" stop-color="#0f8a80"/>
+  </linearGradient>
+  <filter id="h-shadow" x="-30%" y="-30%" width="160%" height="170%">
+    <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#000" flood-opacity=".35"/>
+  </filter>
+  <filter id="h-soft" x="-30%" y="-30%" width="160%" height="170%">
+    <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#0b3b37" flood-opacity=".28"/>
+  </filter>
+</defs>
+      <circle cx="620" cy="560" r="520" fill="url(#h-halo)"/>
+      <g filter="url(#h-soft)">
+  <rect x="120" y="250" width="250" height="150" rx="33" fill="url(#h-glass)" stroke="#ffffff" stroke-opacity=".7" stroke-width="2"/>
+  <rect x="124" y="254" width="242" height="52.5" rx="27" fill="#fff" opacity=".22"/>
+  
+  <text x="245" y="349" text-anchor="middle" font-family="Manrope, Inter, 'Segoe UI', Arial, sans-serif" font-weight="800" font-size="54" fill="#24302f">AAPL</text>
+</g>
+      <g filter="url(#h-soft)">
+  <rect x="60" y="420" width="220" height="140" rx="30.8" fill="url(#h-glass)" stroke="#ffffff" stroke-opacity=".7" stroke-width="2"/>
+  <rect x="64" y="424" width="212" height="49" rx="25.2" fill="#fff" opacity=".22"/>
+  
+  <text x="170" y="512.4" text-anchor="middle" font-family="Manrope, Inter, 'Segoe UI', Arial, sans-serif" font-weight="800" font-size="53.2" fill="#24302f">XAU</text>
+</g>
+      <g filter="url(#h-shadow)">
+  <rect x="440" y="110" width="400" height="808" rx="64" fill="url(#h-copper)"/>
+  <rect x="458" y="128" width="364" height="772" rx="51.2" fill="url(#h-screen)"/>
+  <rect x="584" y="136" width="112.00000000000001" height="20" rx="10" fill="#1b1f22"/>
+  <text x="640" y="205.2" text-anchor="middle" font-family="Manrope, Inter, 'Segoe UI', Arial, sans-serif" font-weight="800" font-size="26" fill="#1d2939">EUR/USD ▾</text>
+  <text x="556.28" y="282.4" text-anchor="middle" font-family="Manrope, Inter, 'Segoe UI', Arial, sans-serif" font-weight="800" font-size="36" fill="#1d2939">1.0852</text>
+  <text x="723.72" y="282.4" text-anchor="middle" font-family="Manrope, Inter, 'Segoe UI', Arial, sans-serif" font-weight="800" font-size="36" fill="#1d2939">1.0854</text>
+  <rect x="476.2" y="313.28" width="156.52" height="42.46" rx="6" fill="#e0655a"/>
+  <rect x="647.28" y="313.28" width="156.52" height="42.46" rx="6" fill="#1fa98f"/>
+  <text x="554.46" y="342.616" text-anchor="middle" font-family="Manrope, Inter, 'Segoe UI', Arial, sans-serif" font-weight="700" font-size="20" fill="#fff">SELL</text>
+  <text x="725.54" y="342.616" text-anchor="middle" font-family="Manrope, Inter, 'Segoe UI', Arial, sans-serif" font-weight="700" font-size="20" fill="#fff">BUY</text>
+  <line x1="479.84" x2="800.16" y1="452.24" y2="452.24" stroke="#dfe6e6"/><line x1="479.84" x2="800.16" y1="537.1600000000001" y2="537.1600000000001" stroke="#dfe6e6"/><line x1="479.84" x2="800.16" y1="622.0799999999999" y2="622.0799999999999" stroke="#dfe6e6"/><line x1="479.84" x2="800.16" y1="707" y2="707" stroke="#dfe6e6"/><line x1="479.84" x2="800.16" y1="791.92" y2="791.92" stroke="#dfe6e6"/>
+  <path d="M479.8,638.2 L484.5,641.3 L489.1,650.9 L493.8,656.3 L498.4,657.6 L503.1,641.6 L507.7,626.2 L512.3,631.8 L517.0,633.1 L521.6,620.4 L526.3,631.4 L530.9,636.0 L535.5,629.3 L540.2,633.8 L544.8,648.1 L549.5,629.2 L554.1,639.5 L558.8,635.8 L563.4,621.5 L568.0,639.1 L572.7,639.2 L577.3,650.1 L582.0,648.4 L586.6,650.4 L591.3,667.5 L595.9,661.5 L600.5,650.0 L605.2,634.5 L609.8,629.1 L614.5,625.8 L619.1,638.8 L623.8,645.4 L628.4,649.6 L633.0,656.2 L637.7,649.3 L642.3,650.7 L647.0,653.4 L651.6,633.9 L656.2,628.5 L660.9,616.1 L665.5,621.7 L670.2,605.1 L674.8,586.4 L679.5,573.2 L684.1,566.7 L688.7,581.5 L693.4,582.6 L698.0,600.8 L702.7,617.6 L707.3,609.2 L712.0,614.4 L716.6,603.7 L721.2,613.5 L725.9,625.8 L730.5,619.7 L735.2,605.9 L739.8,624.6 L744.5,643.4 L749.1,657.9 L753.7,668.4 L758.4,662.6 L763.0,650.5 L767.7,657.7 L772.3,636.4 L776.9,646.0 L781.6,627.6 L786.2,606.6 L790.9,615.1 L795.5,624.3 L800.2,643.4" fill="none" stroke="#e0655a" stroke-width="2.2" opacity=".8"/>
+  <path d="M479.8,624.2 L484.5,625.8 L489.1,634.0 L493.8,638.2 L498.4,638.5 L503.1,621.9 L507.7,606.2 L512.3,611.9 L517.0,613.6 L521.6,601.8 L526.3,613.8 L530.9,619.7 L535.5,614.5 L540.2,620.4 L544.8,636.2 L549.5,618.7 L554.1,630.0 L558.8,627.2 L563.4,613.4 L568.0,631.1 L572.7,630.9 L577.3,641.3 L582.0,638.6 L586.6,639.4 L591.3,655.2 L595.9,647.7 L600.5,634.7 L605.2,617.8 L609.8,611.2 L614.5,606.9 L619.1,619.2 L623.8,625.4 L628.4,629.6 L633.0,636.7 L637.7,630.6 L642.3,633.0 L647.0,636.9 L651.6,618.9 L656.2,614.9 L660.9,604.0 L665.5,611.0 L670.2,595.5 L674.8,577.7 L679.5,565.1 L684.1,558.7 L688.7,573.3 L693.4,573.8 L698.0,591.2 L702.7,606.8 L707.3,597.1 L712.0,600.8 L716.6,588.6 L721.2,597.0 L725.9,608.0 L730.5,600.9 L735.2,586.4 L739.8,604.7 L744.5,623.5 L749.1,638.3 L753.7,649.5 L758.4,644.7 L763.0,633.8 L767.7,642.5 L772.3,622.7 L776.9,633.7 L781.6,616.7 L786.2,596.9 L790.9,606.3 L795.5,616.0 L800.2,635.4" fill="none" stroke="#1fa98f" stroke-width="2.6"/>
+  <rect x="479.84" y="822.8000000000001" width="320.32" height="34.74" rx="8" fill="#eef3f3"/>
+</g>
+      <g filter="url(#h-soft)">
+  <rect x="860" y="210" width="270" height="110" rx="24.2" fill="url(#h-glass)" stroke="#ffffff" stroke-opacity=".7" stroke-width="2"/>
+  <rect x="864" y="214" width="262" height="38.5" rx="19.8" fill="#fff" opacity=".22"/>
+  <clipPath id="f900265"><circle cx="900" cy="265" r="22"/></clipPath><g clip-path="url(#f900265)"><rect x="878" y="243" width="44" height="44.5" fill="#1f4fa3"/></g>
+  <circle cx="900" cy="265" r="22" fill="none" stroke="#fff" stroke-width="2"/>
+  <text x="1025.8" y="282.6" text-anchor="middle" font-family="Manrope, Inter, 'Segoe UI', Arial, sans-serif" font-weight="800" font-size="33" fill="#24302f">EUR/USD</text>
+</g>
+      <g filter="url(#h-soft)">
+  <ellipse cx="960" cy="479.36" rx="78" ry="78" fill="#00000033"/>
+  <circle cx="960" cy="470" r="78" fill="url(#h-gold)"/>
+  <circle cx="960" cy="470" r="62.400000000000006" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="4.68"/>
+  <text x="960" y="498.08" text-anchor="middle" font-family="Manrope, Inter, 'Segoe UI', Arial, sans-serif" font-weight="800" font-size="78" fill="#00000040">$</text>
+</g>
+      <g filter="url(#h-soft)">
+  <ellipse cx="1060" cy="567.44" rx="62" ry="62" fill="#00000033"/>
+  <circle cx="1060" cy="560" r="62" fill="url(#h-silver)"/>
+  <circle cx="1060" cy="560" r="49.6" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="3.7199999999999998"/>
+  <text x="1060" y="582.32" text-anchor="middle" font-family="Manrope, Inter, 'Segoe UI', Arial, sans-serif" font-weight="800" font-size="62" fill="#00000040">€</text>
+</g>
+      <g filter="url(#h-shadow)">
+  <rect x="860" y="650" width="190" height="237.5" fill="url(#h-dark)"/>
+  <ellipse cx="955" cy="887.5" rx="95" ry="30.400000000000002" fill="#111"/>
+  <rect x="860" y="721.25" width="190" height="9.5" fill="#55595e"/>
+  <rect x="860" y="806.75" width="190" height="9.5" fill="#55595e"/>
+  <ellipse cx="955" cy="650" rx="95" ry="30.400000000000002" fill="#4a4f54"/>
+  <ellipse cx="955" cy="650" rx="79.8" ry="22.8" fill="#2a2e32"/>
+  <rect x="882.8" y="654" width="11.4" height="229.5" fill="#fff" opacity=".12"/>
+</g>
+      <g filter="url(#h-soft)">
+  <polygon points="150,956 450,956 414,872 186,872" fill="url(#h-gold)"/>
+  <polygon points="186,872 414,872 471.6,826.4 243.6,826.4" fill="url(#h-goldtop)"/>
+  <polygon points="450,956 414,872 471.6,826.4 507.6,893.6" fill="url(#h-gold)" opacity=".75"/>
+</g>
+      <g filter="url(#h-soft)">
+  <polygon points="260,1003.2 520,1003.2 488.8,930.4000000000001 291.2,930.4000000000001" fill="url(#h-silver)"/>
+  <polygon points="291.2,930.4000000000001 488.8,930.4000000000001 538.72,890.88 341.12,890.88" fill="url(#h-silver)"/>
+  <polygon points="520,1003.2 488.8,930.4000000000001 538.72,890.88 569.92,949.12" fill="url(#h-silver)" opacity=".75"/>
+</g>
+      <g filter="url(#h-soft)">
+  <rect x="860" y="920" width="240" height="96" rx="21.12" fill="url(#h-glass)" stroke="#ffffff" stroke-opacity=".7" stroke-width="2"/>
+  <rect x="864" y="924" width="232" height="33.599999999999994" rx="17.28" fill="#fff" opacity=".22"/>
+  
+  <text x="980" y="983.36" text-anchor="middle" font-family="Manrope, Inter, 'Segoe UI', Arial, sans-serif" font-weight="800" font-size="24.96" fill="#24302f">US500  +0.8%</text>
+</g>
+    </svg>

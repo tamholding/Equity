@@ -1,0 +1,94 @@
+# Financial Client Portal — local stack.
+# All ports are bound to 127.0.0.1 only. Secrets come from .env (created by scripts/setup-env.mjs).
+name: fcp-portal
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-fcp_demo}
+      POSTGRES_USER: fcp
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run scripts/setup-env.mjs first}
+    volumes:
+      - fcp_pg:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:${DB_PORT:-5481}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fcp -d ${POSTGRES_DB:-fcp_demo}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    mem_limit: 512m
+
+  mail:
+    image: axllent/mailpit:v1.27
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${MAIL_UI_PORT:-8481}:8025"
+    mem_limit: 128m
+
+  app:
+    build: .
+    image: fcp-portal-app:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://fcp:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-fcp_demo}?schema=public
+      SMTP_HOST: ${SMTP_HOST:-mail}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      UPLOAD_DIR: /data/uploads
+      NODE_ENV: production
+    volumes:
+      - fcp_uploads:/data/uploads
+    ports:
+      - "127.0.0.1:${APP_PORT:-3480}:3480"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3480/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+    mem_limit: 1g
+
+  backup:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      PGHOST: db
+      PGUSER: fcp
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB:-fcp_demo}
+      BACKUP_INTERVAL_HOURS: ${BACKUP_INTERVAL_HOURS:-24}
+      BACKUP_KEEP: ${BACKUP_KEEP:-14}
+    volumes:
+      - ./backups:/backups
+      - fcp_uploads:/uploads:ro
+      - ./docker/backup.sh:/backup.sh:ro
+    entrypoint: ["sh", "/backup.sh", "loop"]
+    depends_on:
+      db:
+        condition: service_healthy
+    mem_limit: 128m
+
+  # Optional HTTPS front (self-signed local CA): docker compose --profile https up -d
+  https:
+    image: caddy:2-alpine
+    profiles: ["https"]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${HTTPS_PORT:-8443}:8443"
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - fcp_caddy:/data
+    depends_on:
+      - app
+    mem_limit: 64m
+
+volumes:
+  fcp_pg:
+  fcp_uploads:
+  fcp_caddy:

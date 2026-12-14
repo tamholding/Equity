@@ -1,0 +1,11 @@
+node_modules/
+.next/
+.env
+.env.*
+!.env.example
+backups/
+test-results/
+demo-credentials.local.md
+*.log
+tsconfig.tsbuildinfo
+next-env.d.ts

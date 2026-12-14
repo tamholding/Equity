@@ -1,0 +1,76 @@
+@import "tailwindcss";
+
+/* Theme tokens come from CSS variables set by the admin-editable theme (src/lib/theme.ts). */
+@theme inline {
+  --color-brand: var(--c-primary);
+  --color-brand-ink: var(--c-primary-ink);
+  --color-brand-deep: var(--c-primary-deep);
+  --color-copper: var(--c-accent);
+  --color-copper-ink: var(--c-accent-ink);
+  --color-night: var(--c-navy);
+  --color-night-deep: var(--c-navy-deep);
+  --color-surface: var(--c-surface);
+  --color-ink: var(--c-text);
+  --color-muted: var(--c-muted);
+  --color-profit: var(--c-profit);
+  --color-loss: var(--c-loss);
+  --radius-brand: var(--radius);
+  --font-sans: var(--font-active), system-ui, sans-serif;
+}
+
+:root {
+  --font-active: var(--font-latin);
+}
+html[lang="ar"] {
+  --font-active: var(--font-arabic), var(--font-latin);
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 96px;
+}
+body {
+  font-family: var(--font-active), system-ui, sans-serif;
+  color: var(--c-text);
+  background: #fff;
+  -webkit-font-smoothing: antialiased;
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+@layer components {
+  .container-x { @apply mx-auto w-full max-w-[1240px] px-4 sm:px-6 lg:px-8; }
+  .eyebrow { @apply text-xs font-extrabold uppercase tracking-[0.18em] text-brand-deep; }
+  .eyebrow-dark { @apply text-xs font-extrabold uppercase tracking-[0.18em] text-brand; }
+  .h-section { @apply text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl lg:text-[2.75rem]; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-extrabold uppercase tracking-wide transition duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-primary { @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-extrabold uppercase tracking-wide transition duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-50 bg-brand text-brand-ink hover:brightness-95 hover:shadow-[0_8px_30px_-8px_var(--c-primary)]; }
+  .btn-dark { @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-extrabold uppercase tracking-wide transition duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-50 bg-night text-white hover:bg-night-deep; }
+  .btn-outline { @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-extrabold uppercase tracking-wide transition duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-50 border border-current bg-transparent hover:bg-black/5; }
+  .btn-outline-light { @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-extrabold uppercase tracking-wide transition duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-50 border border-white/40 text-white hover:border-white hover:bg-white/10; }
+  .btn-sm { @apply px-4 py-2 text-xs; }
+  .card { @apply rounded-[var(--radius)] border border-black/[0.07] bg-white shadow-[0_1px_2px_rgba(16,24,40,.05)]; }
+  .card-dark { @apply rounded-[var(--radius)] border border-white/10 bg-white/[0.04]; }
+  .input { @apply w-full rounded-[calc(var(--radius)*0.75)] border border-black/15 bg-white px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-muted/70 focus:border-brand-deep focus:ring-4 focus:ring-brand/25 disabled:bg-surface; }
+  .label { @apply mb-1.5 block text-sm font-semibold text-ink; }
+  .chip { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold; }
+  .link { @apply font-bold text-brand-deep underline-offset-4 hover:underline; }
+  .glass { @apply border border-white/60 bg-gradient-to-br from-[#c8f3ec]/90 to-[#7fd8cc]/70 shadow-[0_10px_30px_-10px_rgba(11,59,55,.45)] backdrop-blur; }
+  .table-x { @apply w-full text-sm; }
+  .table-x th { @apply whitespace-nowrap border-b border-black/10 px-3 py-2.5 text-start text-xs font-bold uppercase tracking-wide text-muted; }
+  .table-x td { @apply whitespace-nowrap border-b border-black/5 px-3 py-2.5; }
+}
+
+.num { font-variant-numeric: tabular-nums; }
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff; }
+  /* "Print" on the transaction table prints only the table. */
+  html.print-tx body * { visibility: hidden; }
+  html.print-tx .print-area, html.print-tx .print-area * { visibility: visible; }
+  html.print-tx .print-area { position: absolute; inset: 0 auto auto 0; width: 100%; }
+  .table-x td, .table-x th { white-space: normal; }
+}

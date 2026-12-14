@@ -1,0 +1,12 @@
+# Local HTTPS with Caddy's internal CA. Set APP_URL=https://localhost:8443 in .env when using it.
+{
+	admin off
+}
+
+https://localhost:8443 {
+	tls internal
+	encode gzip
+	reverse_proxy app:3480 {
+		header_up X-Forwarded-Proto https
+	}
+}
